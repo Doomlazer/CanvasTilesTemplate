@@ -38,6 +38,6 @@ t - prompts user to enter a value for the selected tile's meta layer. -1  = null
 
 x - export the curMap as .JSON file
 
-] - grown map around the outer edge
+] - grow map around the outer edge
 
 [ - shrink map around the outer edge. Warning: this is distructive and removed tile data is discarded. User will be prompted for conformation the first time a map is shrunk
