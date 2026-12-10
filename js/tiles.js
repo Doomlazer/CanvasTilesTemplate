@@ -30,6 +30,8 @@ class Map {
         this.tileMap = [];
         this.tileMapL2 = [];
         this.metaMap = [];
+        this.exits = [];
+        this.entrances = [{x:0,y:0}];
         this.editMap = false;
         this.editSelectionX = 0;
         this.editSelectionY = 0;
@@ -149,11 +151,12 @@ class Map {
         // 1 = blocked
         let mLoc = mobile.x + (mobile.y * curMap.w);
         let target;
-
+        let meta;
         switch (e.key) {
             case "ArrowUp":
                 target = mLoc - curMap.w;
-                if (curMap.metaMap[target] != 1 && mobile.y > 0) {
+                meta = curMap.metaMap[target];
+                if (meta != 1 && mobile.y > 0) {
                     if (mobile.type == 'ego') {
                         curMap.cameraY--;
                         if (curMap.cameraY < 0) curMap.cameraY = 0;
@@ -164,6 +167,7 @@ class Map {
 
             case "ArrowDown":
                 target = mLoc + curMap.w;
+                meta = curMap.metaMap[target];
                 if (curMap.metaMap[target] != 1 && mobile.y < curMap.h - 1) {
                     if (mobile.type == 'ego') {
                         curMap.cameraY++;
@@ -175,17 +179,19 @@ class Map {
 
             case "ArrowLeft":
                 target = mLoc - 1;
+                meta = curMap.metaMap[target];
                 if (curMap.metaMap[target] != 1 && mobile.x > 0) {
                     if (mobile.type == 'ego') {
                         curMap.cameraX--;
                         if (curMap.cameraX < 0) curMap.cameraX = 0;
                     }
-                    mobile.x--;
+                    mobile.x--;;
                 }
                 break;
 
             case "ArrowRight":
                 target = mLoc + 1;
+                meta = curMap.metaMap[target];
                 if (curMap.metaMap[target] != 1 && mobile.x < curMap.w - 1) {
                     if (mobile.type == 'ego') {
                         curMap.cameraX++;
@@ -195,6 +201,20 @@ class Map {
                 }
                 break;
             default:
+        }
+        this.doMeta(meta, mobile);
+    }
+
+    doMeta(meta, mobile) {
+        if (meta > 999 && meta < 2000) {
+            // change maps
+            meta = meta - 1000;
+            if (mobile.type = 'ego') {
+                loadMapFromFile(curMap.exits[meta], meta);
+            } else {
+                // TODO: allow mobs to move across maps
+                mobile.mapPath = curMap.exits[meta];
+            }
         }
     }
 }

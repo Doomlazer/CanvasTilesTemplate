@@ -12,13 +12,17 @@ Arrow keys - movement
 
 ## Tile Map Editor
 
+The ego is the player character and is always drawn on top of all tile layers.
+
 The engine currently supports two tile layers and a meta layer. 
 
-The base layer is drawn first and L2 is intended for items and other tiles with transparency. 
+The base layer (curMap.tileMap) is drawn first and L2 (curMap.tileMapL2) is intended for items and other tiles with transparency. 
 
-The meta layer will control tile behaviors. Currently meta layer tiles with a value of 1 are impassible to the player - this is indicated in edit mode by a red square in the top right of the tile.
+The meta layer (curMap.metaMap) controls tile behaviors. The metaMap is initialized as -1 (no effect) for each tile. Changing a tile's meta value has the following effects:
 
-The ego is the player character and is always drawn on top of all all tile layers.
+VAULE = 1: Impassible tile. Ego and Mobiles cannot move onto this tile - this is indicated in edit mode by a red square in the top right corner of the tile.
+
+VALUES 1000-1999: Exit number. Stepping on the tile sets curMap to the path in curMap.exits[x], where x = value - 1000. if the tile's metaMap value is 102, so the curMap is replaced by loading a JSON map file using the path in curMap.exits[2]. Ex. "./maps/filename.json"
 
 In edit mode the spritesheet is displayed and the spritesheet selected tile is highlighted in red. The Map selection tile is highlighted in green. These two selctions are used to assign tiles from the spritesheet to the map.
 

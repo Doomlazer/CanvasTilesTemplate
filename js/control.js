@@ -97,6 +97,10 @@ function doKeyDown(e) {
             // save current map as file
             saveMapAsFile(curMap,'exportedMap.json');
         }
+
+        if (e.key == 'z') {
+            loadMapFromFile('./maps/exportedMap.json');
+        }
     } else {
 
         // Player controls
@@ -106,7 +110,7 @@ function doKeyDown(e) {
             e.key == "ArrowLeft" ||
             e.key == "ArrowRight"
         ) {
-            curMap.checkMovement(ego, e);
+            let meta = curMap.checkMovement(ego, e);
         }
     }
 }

@@ -78,3 +78,51 @@ function saveMapAsFile(jsonObject, filename) {
 
     URL.revokeObjectURL(url);
 }
+
+async function loadMapFromFile(filePath, meta = 0) {
+    const res = await fetch(filePath);
+    console.log(res)
+    const f = await res.json();
+
+    // load spritesheet
+    spriteSheet.image = await preloadImage(f.s.imagePath);
+    spriteSheet.xOff = f.s.xOff;
+    spriteSheet.yOff = f.s.yOff;
+    spriteSheet.tileWidth = f.s.tileWidth;
+    spriteSheet.tileHeight = f.s.tileHeight;
+    spriteSheet.repeatWidth = f.s.repeatWidth;
+    spriteSheet.repeatHeight = f.s.repeatHeight;
+    spriteSheet.gapW = f.s.gapW;
+    spriteSheet.gapH = f.s.gapH;
+    spriteSheet.imagePath = f.s.imagePath;
+    spriteSheet.tileSelectionX = f.s.tileSelectionX;
+    spriteSheet.tileSelectionY = f.s.tileSelectionY;
+    // load map
+    curMap.bgColor = f.bgColor;
+    curMap.bgTile = f.bgTile;
+    curMap.tileBackground = f.tileBackground;
+    curMap.w = f.w;
+    curMap.h = f.h;
+    curMap.s = spriteSheet;
+    curMap.x = getWidth()/2;
+    curMap.y = getHeight()/2;
+    curMap.cameraX = f.cameraX;
+    curMap.cameraY = f.cameraY;
+    curMap.tileMap = f.tileMap;
+    curMap.tileMapL2 = f.tileMapL2;
+    curMap.metaMap = f.metaMap;
+    curMap.exits = f.exits;
+    curMap.entrances = f.entrances;
+    curMap.editMap = false; //f.editMap;
+    curMap.editSelectionX = f.editSelectionX;
+    curMap.editSelectionY = f.editSelectionY;
+    curMap.preventInput = f.preventInput;
+    curMap.acknowledgedRisk = false;
+
+    let e = curMap.entrances[meta];
+    console.log(meta,e,curMap.entrances,curMap.mapPath);
+    ego.x = e.x;
+    ego.y = e.y;
+    curMap.cameraX = e.x;
+    curMap.cameraY = e.y;
+}
