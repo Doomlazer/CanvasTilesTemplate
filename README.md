@@ -4,7 +4,7 @@ A HTML Canvas template for tile-based games
 
 Alpha version, no where near complete
 
-[Click to view demo](https://doomlazer.github.io/Canvas3dTemplate)
+[Click to view demo](https://doomlazer.github.io/CanvasTilesTemplate)
 
 ## Game controls
 
