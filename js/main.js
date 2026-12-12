@@ -4,6 +4,7 @@ let editMap = false;
 let ego;
 let spriteSheet;
 let curMap;
+let mapCount = 0;
 
 async function init() {
     window.addEventListener('click', doClick);

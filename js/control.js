@@ -73,10 +73,19 @@ function doKeyDown(e) {
             curMap.tileMapL2[sel] = curMap.s.tileSelectionX + (curMap.s.tileSelectionY * curMap.s.repeatWidth);
         }
         if (e.key == "t") {
-            // assign meta layer NOT YET FUNCATIONAL!!!!
+            // assign meta layer
             let sel = curMap.editSelectionX + (curMap.editSelectionY * curMap.w);
             const newTileNum = prompt(`Current number ${curMap.metaMap[sel]} enter new tile number`);
             curMap.metaMap[sel] = newTileNum;
+            if (newTileNum == 2) {
+                let d = new Door(sel);
+                curMap.tileMapL2[sel] = d.defaultSprite;
+                curMap.doors.push(d);
+            } else if (newTileNum == 3) {
+                let k = new Key(sel)
+                curMap.tileMapL2[sel] = k.defaultSprite;
+                curMap.keys.push(k);
+            }
         }
 
         // move camera/ego
@@ -111,6 +120,10 @@ function doKeyDown(e) {
             e.key == "ArrowRight"
         ) {
             let meta = curMap.checkMovement(ego, e);
+            if (meta == 3) {
+                // pickup key
+
+            }
         }
     }
 }

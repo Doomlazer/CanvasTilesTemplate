@@ -31,12 +31,16 @@ class Map {
         this.tileMapL2 = [];
         this.metaMap = [];
         this.exits = [];
+        this.doors = [];
+        this.keys = [];
         this.entrances = [{x:0,y:0}];
         this.editMap = false;
         this.editSelectionX = 0;
         this.editSelectionY = 0;
         this.preventInput = false;
         this.acknowledgedRisk = false;
+        this.mapNumber = mapCount;
+        mapCount ++;
     }
 
     genRandMap() {
@@ -136,6 +140,9 @@ class Map {
 
             // drawSelected spritesheet tile
             drawSpritesheet(curMap.s);
+
+            // display the edit controls at top right
+            drawEditHelp();
         }
 
         // Draw ego
@@ -149,6 +156,7 @@ class Map {
 
     checkMovement(mobile, e) {
         // 1 = blocked
+        // 2 = locked door
         let mLoc = mobile.x + (mobile.y * curMap.w);
         let target;
         let meta;
@@ -156,7 +164,7 @@ class Map {
             case "ArrowUp":
                 target = mLoc - curMap.w;
                 meta = curMap.metaMap[target];
-                if (meta != 1 && mobile.y > 0) {
+                if (meta != 1 && meta != 2 && mobile.y > 0) {
                     if (mobile.type == 'ego') {
                         curMap.cameraY--;
                         if (curMap.cameraY < 0) curMap.cameraY = 0;
@@ -168,7 +176,7 @@ class Map {
             case "ArrowDown":
                 target = mLoc + curMap.w;
                 meta = curMap.metaMap[target];
-                if (curMap.metaMap[target] != 1 && mobile.y < curMap.h - 1) {
+                if (meta != 1 && meta != 2 && mobile.y < curMap.h - 1) {
                     if (mobile.type == 'ego') {
                         curMap.cameraY++;
                         if (curMap.cameraY >= curMap.h) curMap.cameraY = curMap.h - 1;
@@ -180,7 +188,7 @@ class Map {
             case "ArrowLeft":
                 target = mLoc - 1;
                 meta = curMap.metaMap[target];
-                if (curMap.metaMap[target] != 1 && mobile.x > 0) {
+                if (meta != 1 && meta != 2 && mobile.x > 0) {
                     if (mobile.type == 'ego') {
                         curMap.cameraX--;
                         if (curMap.cameraX < 0) curMap.cameraX = 0;
@@ -192,7 +200,7 @@ class Map {
             case "ArrowRight":
                 target = mLoc + 1;
                 meta = curMap.metaMap[target];
-                if (curMap.metaMap[target] != 1 && mobile.x < curMap.w - 1) {
+                if (meta != 1 && meta != 2 && mobile.x < curMap.w - 1) {
                     if (mobile.type == 'ego') {
                         curMap.cameraX++;
                         if (curMap.cameraX >= curMap.w) curMap.cameraX = curMap.w - 1;
@@ -202,11 +210,45 @@ class Map {
                 break;
             default:
         }
-        this.doMeta(meta, mobile);
+        this.doMeta(meta, mobile, target);
     }
 
-    doMeta(meta, mobile) {
-        if (meta > 999 && meta < 2000) {
+    doMeta(meta, mobile, target) {
+        if (meta == 2) {
+            // find wich door
+            let door = -1;
+            for (let d of curMap.doors) {
+                if (d.tileNumber == target) {
+                    door = d;
+                }
+            }
+            console.log(door)
+            if (door != -1) {
+                for (let k of ego.inv) {
+                    if (typeof Key) {
+                        console.log(k.doorNumber == door.doorNumber, k.doorNumber, door.doorNumber)
+                        if (k.mapNumber == curMap.mapNumber && k.doorNumber == door.doorNumber) {
+                            curMap.tileMapL2[target] = -1;
+                            curMap.metaMap[target] = -1;
+                            ego.inv = ego.inv.filter(f => f.tileNumber == target);
+                        }
+                    }
+                }
+            }
+        } else if (meta == 3) {
+            //console.log("curMap.keys",curMap.keys)
+            for (let k of curMap.keys) {
+                if (k.notCollected) {
+                    let mLoc = mobile.x + (mobile.y * curMap.w);
+                    console.log(k.mapNumber, k.doorNumber);
+                    if (k.tileNumber == mLoc) {
+                        curMap.tileMapL2[mLoc] = -1;
+                        ego.inv.push(k);
+                        k.notCollected = false;
+                    }
+                }
+            } 
+        } else if (meta > 999 && meta < 2000) {
             // change maps
             meta = meta - 1000;
             if (mobile.type = 'ego') {
@@ -214,6 +256,12 @@ class Map {
             } else {
                 // TODO: allow mobs to move across maps
                 mobile.mapPath = curMap.exits[meta];
+            }
+        } else if (meta > 1999 && meta < 2000) {
+            // pickup item
+            meta = meta - 2000;
+            if (mobile.type = 'ego') {
+                
             }
         }
     }
@@ -268,6 +316,28 @@ function drawTileNumber(n, x, y, s = spriteSheet) {
         s.tileWidth,
         s.tileHeight
     );
+}
+
+function drawEditHelp() {
+    let x = getWidth() - 220;
+    ctx.fillStyle = '#777777'
+    ctx.fillRect(x, 0, 220,360);
+    let strArray = [
+        'q - toggle edit mode',
+        'wasd - spritesheet tile selector',
+        'Arrow Keys - Map tile selector',
+        'e - place selected on base layer',
+        'r - pplace selected on L2 layer',
+        't - prompts to enter meta value',
+        'x - export the curMap as .JSON file',
+        '] - grow map around the outer edge',
+        '[ - shrink map around the outer edge'
+    ]
+    ctx.font = '14px Ariel';
+    ctx.fillStyle = '#FFFFFF'
+    for (let i = 0; i < 9; i++) {
+        ctx.fillText(strArray[i], x + 10, 20 + (i * 40));
+    }
 }
 
 function growShrinkMap(e) {
