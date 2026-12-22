@@ -321,14 +321,15 @@ function drawTileNumber(n, x, y, s = spriteSheet) {
 function drawEditHelp() {
     let x = getWidth() - 220;
     ctx.fillStyle = '#777777'
-    ctx.fillRect(x, 0, 220,360);
+    ctx.fillRect(x, 0, 220,400);
     let strArray = [
         'q - toggle edit mode',
         'wasd - spritesheet tile selector',
         'Arrow Keys - Map tile selector',
         'e - place selected on base layer',
-        'r - pplace selected on L2 layer',
+        'r - place selected on L2 layer',
         't - prompts to enter meta value',
+        '1 - toggle movement blocked tile',
         'x - export the curMap as .JSON file',
         '] - grow map around the outer edge',
         '[ - shrink map around the outer edge'

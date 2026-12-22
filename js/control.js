@@ -88,6 +88,16 @@ function doKeyDown(e) {
             }
         }
 
+        if (e.key == "1") {
+            // fast assign blocked tile movement
+            let sel = curMap.editSelectionX + (curMap.editSelectionY * curMap.w);
+            if (curMap.metaMap[sel] == 1) {
+                curMap.metaMap[sel] = -1;
+            } else {
+                curMap.metaMap[sel] = 1;
+            }
+        }
+
         // move camera/ego
         if (e.key == "i") {
             curMap.cameraY --;
