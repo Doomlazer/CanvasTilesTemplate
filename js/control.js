@@ -11,6 +11,10 @@ function doClick(e) {
 
 function doKeyDown(e) {
     if (curMap.preventInput) {return;}
+    if (textBoxes.length > 0) {
+        textBoxes.pop();
+        return;
+    }
 
     // toggle curMap.mapEdit
     if (e.key == "q") {

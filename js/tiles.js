@@ -160,6 +160,7 @@ class Map {
         let mLoc = mobile.x + (mobile.y * curMap.w);
         let target;
         let meta;
+        let bonk = "You walk into an immovable object. BONK!";
         switch (e.key) {
             case "ArrowUp":
                 target = mLoc - curMap.w;
@@ -170,6 +171,8 @@ class Map {
                         if (curMap.cameraY < 0) curMap.cameraY = 0;
                     }
                     mobile.y--;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
 
@@ -182,6 +185,8 @@ class Map {
                         if (curMap.cameraY >= curMap.h) curMap.cameraY = curMap.h - 1;
                     }
                     mobile.y++;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
 
@@ -194,6 +199,8 @@ class Map {
                         if (curMap.cameraX < 0) curMap.cameraX = 0;
                     }
                     mobile.x--;;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
 
@@ -206,6 +213,8 @@ class Map {
                         if (curMap.cameraX >= curMap.w) curMap.cameraX = curMap.w - 1;
                     }
                     mobile.x++;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
             default:

@@ -126,3 +126,64 @@ async function loadMapFromFile(filePath, meta = 0) {
     curMap.cameraX = e.x;
     curMap.cameraY = e.y;
 }
+
+function textWrapLines(ctx, text, maxWidth = getWidth(), tabAsSpace = false) {
+    const newLine = String.raw`\n`;
+    const tab = String.raw`\t`;
+    var lines = [];
+    var paragraphs = text.split(newLine);
+    var paragraphs = text.split('\n');
+
+    for (var p = 0; p < paragraphs.length; p++) {
+        var currentLine = [];  
+        var words = paragraphs[p].split(" ");
+
+        for (var i = 0; i < words.length; i++) {
+        var phrase = words[i].split(tab);
+        var word = "";
+
+        if (phrase.length > 1) {
+            for (var x = 0; x < phrase.length; x++) {
+            if (phrase[x].length < 1) {
+                if (tabAsSpace == 1) {
+                word += "  ";
+                } else {
+                word += tab;
+                }
+            } else {
+                word += phrase[x];
+            }
+            }
+        } else {
+            word += phrase;
+        }
+
+        var width = (ctx.measureText(currentLine + " " + word).width);
+        if (width < maxWidth) {
+            if (currentLine.length > 0) {
+            currentLine += " " + word;
+            } else {
+            currentLine += word;
+            }
+        } else {
+            lines.push(currentLine);
+
+            // breakup urls and other long words
+            while (ctx.measureText(word).width > maxWidth) {
+                let c = word.length;
+
+                while (ctx.measureText(word.slice(0, c)).width > maxWidth) {
+                    c--;
+                }
+
+                lines.push(word.slice(0, c));
+                word = word.slice(c);
+            }
+
+            currentLine = word;
+        }
+        }
+        lines.push(currentLine);
+    } 
+    return lines;
+}
