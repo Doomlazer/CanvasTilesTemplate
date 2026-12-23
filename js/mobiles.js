@@ -24,9 +24,10 @@ class Item {
 class Key {
     constructor(target) {
         if (curMap.doors.length > 0) {
+            this.type = 'Key';
             this.mapNumber = curMap.mapNumber;
             this.doorNumber = curMap.doors.length-1;
-            this.name = `key number ${this.doorNumber}`
+            this.name = `map ${this.mapNumber} - door ${this.doorNumber}`
             this.defaultSprite = 47;
             this.notCollected = true;
             this.tileNumber = target;
@@ -36,6 +37,7 @@ class Key {
 
 class Door {
     constructor(target) {
+        this.type = "Door";
         this.tileNumber = target;
         this.name = 'generic'
         this.locked = true;

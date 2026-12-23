@@ -11,6 +11,10 @@ function doClick(e) {
 
 function doKeyDown(e) {
     if (curMap.preventInput) {return;}
+    if (textBoxes.length > 0) {
+        textBoxes.pop();
+        return;
+    }
 
     // toggle curMap.mapEdit
     if (e.key == "q") {
@@ -85,6 +89,16 @@ function doKeyDown(e) {
                 let k = new Key(sel)
                 curMap.tileMapL2[sel] = k.defaultSprite;
                 curMap.keys.push(k);
+            }
+        }
+
+        if (e.key == "1") {
+            // fast assign blocked tile movement
+            let sel = curMap.editSelectionX + (curMap.editSelectionY * curMap.w);
+            if (curMap.metaMap[sel] == 1) {
+                curMap.metaMap[sel] = -1;
+            } else {
+                curMap.metaMap[sel] = 1;
             }
         }
 

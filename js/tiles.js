@@ -33,7 +33,6 @@ class Map {
         this.exits = [];
         this.doors = [];
         this.keys = [];
-        this.entrances = [{x:0,y:0}];
         this.editMap = false;
         this.editSelectionX = 0;
         this.editSelectionY = 0;
@@ -160,6 +159,7 @@ class Map {
         let mLoc = mobile.x + (mobile.y * curMap.w);
         let target;
         let meta;
+        let bonk = "You walk into an immovable object. BONK!";
         switch (e.key) {
             case "ArrowUp":
                 target = mLoc - curMap.w;
@@ -170,6 +170,8 @@ class Map {
                         if (curMap.cameraY < 0) curMap.cameraY = 0;
                     }
                     mobile.y--;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
 
@@ -182,6 +184,8 @@ class Map {
                         if (curMap.cameraY >= curMap.h) curMap.cameraY = curMap.h - 1;
                     }
                     mobile.y++;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
 
@@ -194,6 +198,8 @@ class Map {
                         if (curMap.cameraX < 0) curMap.cameraX = 0;
                     }
                     mobile.x--;;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
 
@@ -206,10 +212,13 @@ class Map {
                         if (curMap.cameraX >= curMap.w) curMap.cameraX = curMap.w - 1;
                     }
                     mobile.x++;
+                } else if (meta == 1) {
+                    textBoxes.push(bonk);
                 }
                 break;
             default:
         }
+        //console.log("moving to meta tile:", meta)
         this.doMeta(meta, mobile, target);
     }
 
@@ -222,37 +231,43 @@ class Map {
                     door = d;
                 }
             }
-            console.log(door)
+            console.log("door",door)
             if (door != -1) {
                 for (let k of ego.inv) {
-                    if (typeof Key) {
-                        console.log(k.doorNumber == door.doorNumber, k.doorNumber, door.doorNumber)
+                    console.log("k.type",k.type);
+                    if (k.type == "Key") {
+                        console.log(k.mapNumber == curMap.mapNumber, k.doorNumber == door.doorNumber, k.doorNumber, door.doorNumber)
                         if (k.mapNumber == curMap.mapNumber && k.doorNumber == door.doorNumber) {
                             curMap.tileMapL2[target] = -1;
                             curMap.metaMap[target] = -1;
+                            
                             ego.inv = ego.inv.filter(f => f.tileNumber == target);
                         }
                     }
                 }
             }
         } else if (meta == 3) {
-            //console.log("curMap.keys",curMap.keys)
+            console.log("stepped on keys ","curMap.keys",curMap.keys,curMap)
             for (let k of curMap.keys) {
                 if (k.notCollected) {
                     let mLoc = mobile.x + (mobile.y * curMap.w);
                     console.log(k.mapNumber, k.doorNumber);
                     if (k.tileNumber == mLoc) {
                         curMap.tileMapL2[mLoc] = -1;
+                        curMap.metaMap[mLoc] = -1;
                         ego.inv.push(k);
                         k.notCollected = false;
                     }
+                    console.log("curMap.keys is now ", curMap.keys, "ego.inv",ego.inv)
                 }
             } 
         } else if (meta > 999 && meta < 2000) {
             // change maps
+            console.log("real meta is ",meta)
             meta = meta - 1000;
             if (mobile.type = 'ego') {
-                loadMapFromFile(curMap.exits[meta], meta);
+                let e = curMap.exits[meta];
+                loadMapFromFile(e.path, e.destX, e.destY);
             } else {
                 // TODO: allow mobs to move across maps
                 mobile.mapPath = curMap.exits[meta];
@@ -321,14 +336,15 @@ function drawTileNumber(n, x, y, s = spriteSheet) {
 function drawEditHelp() {
     let x = getWidth() - 220;
     ctx.fillStyle = '#777777'
-    ctx.fillRect(x, 0, 220,360);
+    ctx.fillRect(x, 0, 220,400);
     let strArray = [
         'q - toggle edit mode',
         'wasd - spritesheet tile selector',
         'Arrow Keys - Map tile selector',
         'e - place selected on base layer',
-        'r - pplace selected on L2 layer',
+        'r - place selected on L2 layer',
         't - prompts to enter meta value',
+        '1 - toggle movement blocked tile',
         'x - export the curMap as .JSON file',
         '] - grow map around the outer edge',
         '[ - shrink map around the outer edge'
